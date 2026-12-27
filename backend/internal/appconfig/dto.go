@@ -1,6 +1,10 @@
 package appconfig
 
-import "github.com/gin-gonic/gin/binding"
+import (
+	"encoding/json"
+
+	"github.com/gin-gonic/gin/binding"
+)
 
 type PublicAppConfigVariableDto struct {
 	Key   string `json:"key"`
@@ -67,6 +71,13 @@ type AppConfigUpdateDto struct {
 	CIMDURLAllowlist                   string `json:"cimdUrlAllowlist" binding:"omitempty,cimd_url_allowlist"`
 	AutoCreateClientSecret             string `json:"autoCreateClientSecret" binding:"required,boolean_string"`
 	EnabledFeatures                    string `json:"enabledFeatures" binding:"omitempty,json_string_array"`
+}
+
+// Older clients send a full configuration without the OIDC signup option
+func (a *AppConfigUpdateDto) UnmarshalJSON(data []byte) error {
+	type config AppConfigUpdateDto
+	a.ShowOidcSignup = "false"
+	return json.Unmarshal(data, (*config)(a))
 }
 
 func (a AppConfigUpdateDto) Validate() error {

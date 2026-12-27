@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { users } from '../data';
-import { setAppConfigValues } from '../utils/app-config.util';
+import { getAppConfigValues, setAppConfigValues } from '../utils/app-config.util';
 import { cleanupBackend } from '../utils/cleanup.util';
 import { saveUnsavedChanges, unsavedChangesBar } from '../utils/unsaved-changes.util';
 
@@ -8,6 +8,21 @@ const configUrl = '/settings/admin/application-configuration';
 
 test.beforeEach(async () => {
 	await cleanupBackend();
+});
+
+test('Configuration PUT defaults missing OIDC signup to disabled', async ({ page }) => {
+	const url = '/api/admin/application-configuration';
+	const data = await getAppConfigValues(page.request);
+	delete data.showOidcSignup;
+
+	const update = await page.request.put(url, { data });
+	expect(update.ok()).toBe(true);
+	expect(await update.json()).toContainEqual(
+		expect.objectContaining({ key: 'showOidcSignup', value: 'false' })
+	);
+
+	const invalid = await page.request.put(url, { data: { ...data, showOidcSignup: 'invalid' } });
+	expect(invalid.status()).toBe(400);
 });
 
 test('Update general configuration', async ({ page }) => {

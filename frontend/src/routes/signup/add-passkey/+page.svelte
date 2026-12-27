@@ -116,7 +116,9 @@
 				: m.auth_add_a_passkey()}
 	>
 		{#if success}
-			{m.auth_taking_you_to_your_account()}
+			{#if !data.interaction}
+				{m.auth_taking_you_to_your_account()}
+			{/if}
 		{:else if confirmEmail}
 			{m.auth_confirm_your_email_description({ email: $userStore!.email! })}
 		{:else if !passkeysSupported}
