@@ -7,11 +7,11 @@
 
 	let {
 		title,
-		showSignIn = false,
+		signInHref,
 		onContinue
 	}: {
 		title: string;
-		showSignIn?: boolean;
+		signInHref?: string;
 		// Left out when login codes by email can't let the new account in either, so nobody creates one they could never sign in to
 		onContinue?: () => void;
 	} = $props();
@@ -27,13 +27,13 @@
 	{/if}
 </AuthHeading>
 <div class="flex flex-col items-center gap-3">
-	{#if showSignIn}
-		<Button class={authPrimaryClass} href="/login">{m.auth_go_to_sign_in()}</Button>
+	{#if signInHref}
+		<Button class={authPrimaryClass} href={signInHref}>{m.auth_go_to_sign_in()}</Button>
 	{/if}
 	{#if onContinue}
 		<Button
-			variant={showSignIn ? 'link' : 'secondary'}
-			class={showSignIn ? authQuietClass : authPrimaryClass}
+			variant={signInHref ? 'link' : 'secondary'}
+			class={signInHref ? authQuietClass : authPrimaryClass}
 			onclick={onContinue}
 		>
 			{m.auth_continue_anyway()}

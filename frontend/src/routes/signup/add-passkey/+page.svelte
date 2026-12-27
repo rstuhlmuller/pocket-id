@@ -25,6 +25,7 @@
 	import { fade } from 'svelte/transition';
 
 	let { data } = $props();
+	const destination = $derived(data.interaction?.signIn ?? '/settings/account');
 
 	const webauthnService = new WebAuthnService();
 	const userService = new UserService();
@@ -53,7 +54,7 @@
 			dismiss();
 			success = true;
 			await successHold();
-			await goto(data.interaction ? '/interaction' + data.interaction : '/settings/account');
+			await goto(destination);
 		} catch (e) {
 			failure = { message: getWebauthnErrorMessage(e), closed: isPasskeyPromptClosed(e) };
 		}
@@ -92,7 +93,7 @@
 
 	function skip() {
 		dismiss();
-		goto(data.interaction ? '/interaction' + data.interaction : '/settings/account');
+		goto(destination);
 	}
 
 	function dismiss() {

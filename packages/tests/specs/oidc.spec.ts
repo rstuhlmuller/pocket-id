@@ -178,6 +178,17 @@ for (const [mode, enabled] of [
 	});
 }
 
+test('OIDC signup returns browsers without passkeys to the same interaction', async ({ page }) => {
+	await setAppConfigValues(page.request, { allowUserSignups: 'open', showOidcSignup: 'true' });
+	await page.context().clearCookies();
+	await page.addInitScript(() => Reflect.deleteProperty(window, 'PublicKeyCredential'));
+	await page.goto(`/authorize?${createUrlParams(oidcClients.nextcloud)}`);
+	const interaction = page.url();
+	await page.getByRole('link', { name: 'Create an account' }).click();
+	await page.getByRole('link', { name: 'Go to sign in' }).click();
+	await expect(page).toHaveURL(interaction);
+});
+
 test('OIDC signup resumes the original authorization after passkey enrollment', async ({
 	page
 }) => {

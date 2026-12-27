@@ -21,6 +21,7 @@
 	let { data } = $props();
 	const userService = new UserService();
 
+	const signInHref = $derived(data.interaction?.signIn ?? '/login');
 	const mode = $appConfigStore.allowUserSignups;
 	const closed = !data.token && mode !== 'open';
 	const title = data.token ? m.auth_accept_invite() : m.signup();
@@ -54,7 +55,7 @@
 
 		await userStore.setUser(result.data);
 		// Going through /login could show its signed-out version, which hovering a link to it has already loaded
-		await goto(data.interaction ? '/signup/add-passkey' + data.interaction : '/settings');
+		await goto(data.interaction?.addPasskey ?? '/settings');
 	}
 </script>
 
@@ -75,14 +76,13 @@
 				? m.auth_signups_invite_only_description()
 				: m.auth_signups_closed_description({ appName: $appConfigStore.appName })}
 		</AuthHeading>
-		<Button
-			class={authPrimaryClass}
-			href={data.interaction ? '/interaction' + data.interaction : '/login'}
-		>
-			{m.auth_go_to_sign_in()}
-		</Button>
+		<Button class={authPrimaryClass} href="/login">{m.auth_go_to_sign_in()}</Button>
 	{:else if passkeysUnavailable}
-		<PasskeysUnavailable {title} showSignIn onContinue={canContinue ? continueToForm : undefined} />
+		<PasskeysUnavailable
+			{title}
+			{signInHref}
+			onContinue={canContinue ? continueToForm : undefined}
+		/>
 	{:else}
 		<AuthHeading {title}>
 			{error ?? m.auth_create_your_account({ appName: $appConfigStore.appName })}
@@ -93,11 +93,7 @@
 			emailRequired={$appConfigStore.requireUserEmail || !passkeysSupported}
 		/>
 		<div class="mt-3 flex flex-col items-center">
-			<Button
-				variant="link"
-				class={authQuietClass}
-				href={data.interaction ? '/interaction' + data.interaction : '/login'}
-			>
+			<Button variant="link" class={authQuietClass} href={signInHref}>
 				{m.back()}
 			</Button>
 		</div>
