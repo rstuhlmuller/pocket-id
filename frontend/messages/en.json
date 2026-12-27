@@ -602,6 +602,8 @@
 	"config_signup_disabled_description": "People can’t sign up themselves, admins create every account.",
 	"config_signup_with_token": "People with a signup token",
 	"config_signup_with_token_description": "Only people with an invite link from an admin can create an account.",
+	"config_show_oidc_signup": "Show signup when signing in to apps",
+	"config_show_oidc_signup_description": "Let new users create an account from an app’s sign-in screen and then continue to the app.",
 	"config_signup_open": "Anyone",
 	"config_signup_open_description": "Anyone who can reach {appName} can create an account.",
 	"config_manage_signup_tokens": "Manage signup tokens",

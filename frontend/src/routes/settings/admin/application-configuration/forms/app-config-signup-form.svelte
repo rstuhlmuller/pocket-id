@@ -2,6 +2,8 @@
 	import EnvOverrideLock from '#lib/components/env-override-lock.svelte';
 	import CustomClaimsInput from '#lib/components/form/custom-claims-input.svelte';
 	import UserGroupInput from '#lib/components/form/user-group-input.svelte';
+	import SettingRow from '#lib/components/setting-row.svelte';
+	import { Switch } from '@pocket-id/ui/switch';
 	import SettingsCard from '#lib/components/settings-card.svelte';
 	import * as Field from '@pocket-id/ui/field';
 	import * as RadioGroup from '@pocket-id/ui/radio-group';
@@ -25,6 +27,7 @@
 
 	let selectedGroupIds = $state<string[]>(appConfig.signupDefaultUserGroupIDs ?? []);
 	let customClaims = $state(appConfig.signupDefaultCustomClaims ?? []);
+	let showOidcSignup = $state(appConfig.showOidcSignup);
 	let allowUserSignups = $state(appConfig.allowUserSignups);
 
 	const appName = $derived($appConfigStore.appName);
@@ -49,10 +52,12 @@
 	trackUnsavedValue(
 		() => ({
 			allowUserSignups,
+			showOidcSignup,
 			signupDefaultUserGroupIDs: selectedGroupIds,
 			signupDefaultCustomClaims: customClaims
 		}),
 		(value) => {
+			showOidcSignup = value.showOidcSignup;
 			allowUserSignups = value.allowUserSignups;
 			selectedGroupIds = value.signupDefaultUserGroupIDs;
 			customClaims = value.signupDefaultCustomClaims;
@@ -93,6 +98,17 @@
 				</p>
 			{/if}
 		</fieldset>
+		{#if allowUserSignups === 'open'}
+			<SettingRow
+				title={m.config_show_oidc_signup()}
+				description={m.config_show_oidc_signup_description()}
+				envOverride={envOverrides.has('showOidcSignup')}
+			>
+				{#snippet control(props)}
+					<Switch {...props} bind:checked={showOidcSignup} />
+				{/snippet}
+			</SettingRow>
+		{/if}
 	</SettingsCard>
 
 	<SettingsCard title={m.config_new_accounts()}>

@@ -1,6 +1,7 @@
 import test, { expect, type APIRequestContext, type Page, type Request } from '@playwright/test';
 import { createLocalJWKSet, jwtVerify, type JSONWebKeySet } from 'jose';
 import { oidcClients, oneTimeAccessTokens, refreshTokens, users } from '../data';
+import { setAppConfigValues } from '../utils/app-config.util';
 import { cleanupBackend } from '../utils/cleanup.util';
 import { generateIdToken } from '../utils/jwt.util';
 import * as oidcUtil from '../utils/oidc.util';
@@ -158,6 +159,53 @@ test('Authorize existing client after signing in with a login code', async ({ pa
 	await expectCallbackRedirect(page, oidcClient.callbackUrl, () =>
 		page.getByRole('button', { name: 'Sign in', exact: true }).click()
 	);
+});
+
+for (const [mode, enabled] of [
+	['open', false],
+	['disabled', true],
+	['withToken', true]
+] as const) {
+	test(`OIDC signup stays hidden with mode ${mode} and flag ${enabled}`, async ({ page }) => {
+		await setAppConfigValues(page.request, {
+			allowUserSignups: mode,
+			showOidcSignup: String(enabled)
+		});
+		await page.context().clearCookies();
+		await page.goto(`/authorize?${createUrlParams(oidcClients.immich)}`);
+		await expect(page.getByRole('button', { name: 'Sign in with passkey' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Create an account' })).toHaveCount(0);
+	});
+}
+
+test('OIDC signup resumes the original authorization after passkey enrollment', async ({
+	page
+}) => {
+	await page.goto('/settings/admin/application-configuration/signup');
+	await page.getByRole('radio', { name: /^Anyone/ }).click();
+	const toggle = page.getByRole('switch', { name: 'Show signup when signing in to apps' });
+	await expect(toggle).not.toBeChecked();
+	await toggle.click();
+	await saveUnsavedChanges(page);
+	await page.context().clearCookies();
+	const client = oidcClients.immich;
+	const params = createUrlParams(client);
+	await page.goto(`/authorize?${params}`);
+	await page.getByRole('link', { name: 'Create an account' }).click();
+	await page.getByLabel('First name').fill('New');
+	await page.getByLabel('Last name').fill('User');
+	await page.getByLabel('Username').fill('oidcsignup');
+	await page.getByLabel('Email').fill('oidcsignup@test.com');
+	await page.getByRole('button', { name: 'Create account' }).click();
+	await page.waitForURL('**/signup/add-passkey?interaction=*');
+	await (await passkeyUtil.init(page)).addPasskey('timNew');
+	await page.getByRole('button', { name: 'Add passkey' }).click();
+	await expectScopes(page, ['Email', 'Profile']);
+	const callback = await expectCallbackRedirect(page, client.callbackUrl, () =>
+		page.getByRole('button', { name: /^Continue to / }).click()
+	);
+	expect(callback.searchParams.get('state')).toBe(params.get('state'));
+	expect(callback.searchParams.get('code')).toBeTruthy();
 });
 
 test('Authorize new client', async ({ page }) => {

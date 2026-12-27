@@ -39,6 +39,7 @@ type AppConfigModel struct {
 	Appearance          AppConfigValue `json:"appearance" env:"APPEARANCE" public:"true"` // JSON-encoded object, the frontend fills in the fields it lacks
 	AllowOwnAccountEdit AppConfigValue `json:"allowOwnAccountEdit" env:"ALLOW_OWN_ACCOUNT_EDIT" type:"bool" public:"true"`
 	AllowUserSignups    AppConfigValue `json:"allowUserSignups" env:"ALLOW_USER_SIGNUPS" public:"true"`
+	ShowOidcSignup      AppConfigValue `json:"showOidcSignup" env:"SHOW_OIDC_SIGNUP" type:"bool" public:"true"`
 
 	SignupDefaultUserGroupIDs AppConfigValue `json:"signupDefaultUserGroupIDs" env:"SIGNUP_DEFAULT_USER_GROUP_IDS"` // JSON-encoded array of strings
 	SignupDefaultCustomClaims AppConfigValue `json:"signupDefaultCustomClaims" env:"SIGNUP_DEFAULT_CUSTOM_CLAIMS"`  // JSON-encoded array of {key:string,value:string}
@@ -150,6 +151,7 @@ func getDefaultConfig() *AppConfigModel {
 		EmailsVerified:            "false",
 		AllowOwnAccountEdit:       "true",
 		AllowUserSignups:          "disabled",
+		ShowOidcSignup:            "false",
 		SignupDefaultUserGroupIDs: "[]",
 		SignupDefaultCustomClaims: "[]",
 		Appearance:                "{}",

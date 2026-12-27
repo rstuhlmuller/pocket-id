@@ -53,7 +53,7 @@
 			dismiss();
 			success = true;
 			await successHold();
-			await goto('/settings/account');
+			await goto(data.interaction ? '/interaction' + data.interaction : '/settings/account');
 		} catch (e) {
 			failure = { message: getWebauthnErrorMessage(e), closed: isPasskeyPromptClosed(e) };
 		}
@@ -92,7 +92,7 @@
 
 	function skip() {
 		dismiss();
-		goto('/settings/account');
+		goto(data.interaction ? '/interaction' + data.interaction : '/settings/account');
 	}
 
 	function dismiss() {

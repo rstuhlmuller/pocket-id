@@ -21,6 +21,7 @@ type AppConfigUpdateDto struct {
 	EmailsVerified                     string `json:"emailsVerified" binding:"required,boolean_string"`
 	AllowOwnAccountEdit                string `json:"allowOwnAccountEdit" binding:"required,boolean_string"`
 	AllowUserSignups                   string `json:"allowUserSignups" binding:"required,oneof=disabled withToken open"`
+	ShowOidcSignup                     string `json:"showOidcSignup" binding:"required,boolean_string"`
 	SignupDefaultUserGroupIDs          string `json:"signupDefaultUserGroupIDs" binding:"omitempty,json_string_array"`
 	SignupDefaultCustomClaims          string `json:"signupDefaultCustomClaims" binding:"omitempty,json_custom_claims"`
 	Appearance                         string `json:"appearance" binding:"omitempty,json"`

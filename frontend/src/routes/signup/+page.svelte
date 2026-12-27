@@ -54,7 +54,7 @@
 
 		await userStore.setUser(result.data);
 		// Going through /login could show its signed-out version, which hovering a link to it has already loaded
-		await goto('/settings');
+		await goto(data.interaction ? '/signup/add-passkey' + data.interaction : '/settings');
 	}
 </script>
 
@@ -75,7 +75,12 @@
 				? m.auth_signups_invite_only_description()
 				: m.auth_signups_closed_description({ appName: $appConfigStore.appName })}
 		</AuthHeading>
-		<Button class={authPrimaryClass} href="/login">{m.auth_go_to_sign_in()}</Button>
+		<Button
+			class={authPrimaryClass}
+			href={data.interaction ? '/interaction' + data.interaction : '/login'}
+		>
+			{m.auth_go_to_sign_in()}
+		</Button>
 	{:else if passkeysUnavailable}
 		<PasskeysUnavailable {title} showSignIn onContinue={canContinue ? continueToForm : undefined} />
 	{:else}
@@ -88,7 +93,13 @@
 			emailRequired={$appConfigStore.requireUserEmail || !passkeysSupported}
 		/>
 		<div class="mt-3 flex flex-col items-center">
-			<Button variant="link" class={authQuietClass} href="/login">{m.back()}</Button>
+			<Button
+				variant="link"
+				class={authQuietClass}
+				href={data.interaction ? '/interaction' + data.interaction : '/login'}
+			>
+				{m.back()}
+			</Button>
 		</div>
 	{/if}
 </SignInWrapper>

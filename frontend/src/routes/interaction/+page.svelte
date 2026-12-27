@@ -218,6 +218,14 @@
 					appName: $appConfigStore.appName
 				})}
 			{/if}
+			{#if !$userStore && $appConfigStore.showOidcSignup && $appConfigStore.allowUserSignups === 'open'}
+				<a
+					class="inline-link mt-2 block"
+					href={`/signup?interaction=${encodeURIComponent(interactionSession.id)}`}
+				>
+					{m.auth_create_an_account()}
+				</a>
+			{/if}
 		</AuthHeading>
 
 		{#if view === 'consent' || view === 'authenticate'}

@@ -16,6 +16,7 @@ export type AppConfig = {
 	uiConfigDisabled: boolean;
 	appearance: Partial<Appearance>;
 	requireUserEmail: boolean;
+	showOidcSignup: boolean;
 	tracingEnabled: boolean;
 	iconLibrary: 'default' | 'custom' | 'disabled';
 	smtpEnabled: boolean;
