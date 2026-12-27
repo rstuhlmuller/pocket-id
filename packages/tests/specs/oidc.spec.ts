@@ -188,7 +188,7 @@ test('OIDC signup resumes the original authorization after passkey enrollment', 
 	await toggle.click();
 	await saveUnsavedChanges(page);
 	await page.context().clearCookies();
-	const client = oidcClients.immich;
+	const client = oidcClients.nextcloud;
 	const params = createUrlParams(client);
 	await page.goto(`/authorize?${params}`);
 	await page.getByRole('link', { name: 'Create an account' }).click();
